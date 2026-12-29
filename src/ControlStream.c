@@ -1502,6 +1502,23 @@ void flushInputOnControlStream(void) {
     PltUnlockMutex(&enetMutex);
 }
 
+// Called by the mic stream to send a single mic audio frame unsequenced.
+// Returns 0 on success, -1 on failure.
+int sendMicPacketOnControlStream(const void* data, int length) {
+    if (length < 0) {
+        return -1;
+    }
+
+    if (!sendMessageEnet(SS_MIC_OPUS_PTYPE, (unsigned int)length, data,
+                         CTRL_CHANNEL_GENERIC,
+                         ENET_PACKET_FLAG_UNSEQUENCED,
+                         false)) {
+        return -1;
+    }
+
+    return 0;
+}
+
 bool isControlDataInTransit(void) {
     bool ret = false;
 
